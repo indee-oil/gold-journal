@@ -46,35 +46,33 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
 .btn-gold{background:linear-gradient(135deg,#c9a022,#8a6b0a);color:#0c0c10;}
 .btn-outline{background:#14120a;color:#c9a022;border:1px solid #c9a02235;}
 .btn-danger{background:#1f0a0a;color:#f87171;border:1px solid #f8717130;}
-.btn-import{background:#0a141f;color:#60a5fa;border:1px solid #60a5fa30;}
+.btn-edit{background:#0a1420;color:#60a5fa;border:1px solid #60a5fa30;}
 .dvd{height:1px;background:#c9a02215;margin:12px 0;}
 .rate-bar{background:#0f0e0a;border:1px solid #c9a02218;border-radius:10px;padding:7px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-size:11px;}
 .pnl-box{border-radius:12px;padding:11px 15px;text-align:center;margin-bottom:12px;}
 .pnl-win{background:#0a1f0e;border:1px solid #4ade8035;}
 .pnl-loss{background:#1f0a0a;border:1px solid #f8717135;}
 .pnl-big{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;}
-.pnl-thb{font-family:'Space Mono',monospace;font-size:13px;margin-top:3px;opacity:.7;}
+.pnl-thb{font-family:'Space Mono',monospace;font-size:15px;margin-top:4px;}
+.pnl-rate{font-size:10px;color:#666;margin-top:3px;}
 .badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:10px;font-family:'Space Mono',monospace;font-weight:700;margin:2px 2px 2px 0;}
 .empty{text-align:center;padding:40px 20px;color:#444;}
 .ftab{padding:6px 11px;border-radius:8px;font-size:11px;cursor:pointer;transition:all .15s;}
 .section-title{font-size:12px;color:#666;margin:12px 0 7px;}
-/* Analysis */
-.ana-bar-wrap{margin-bottom:12px;}
+.form-sec-title{font-size:11px;color:#c9a022;font-weight:700;letter-spacing:1px;margin:14px 0 10px;padding-bottom:6px;border-bottom:1px solid #c9a02220;}
 .ana-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
 .ana-bar-lbl{font-size:11px;color:#888;width:70px;flex-shrink:0;}
 .ana-bar-bg{flex:1;height:8px;background:#ffffff08;border-radius:4px;overflow:hidden;}
 .ana-bar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
 .ana-bar-val{font-family:'Space Mono',monospace;font-size:10px;width:50px;text-align:right;flex-shrink:0;}
-/* Import area */
 .import-zone{background:#0a0f18;border:2px dashed #60a5fa30;border-radius:12px;padding:20px;text-align:center;margin-bottom:14px;cursor:pointer;}
-.import-zone:active{border-color:#60a5fa60;}
-/* Toast */
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1a1f0a;border:1px solid #c9a02250;color:#c9a022;padding:10px 20px;border-radius:10px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;}
 .toast.show{opacity:1;}
+.rate-input-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.rate-note{font-size:10px;color:#666;margin-top:4px;}
 </style>
 </head>
 <body>
-
 <div class="toast" id="toast"></div>
 
 <!-- DASHBOARD -->
@@ -85,7 +83,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
   </div>
   <div class="sec">
     <div class="rate-bar">
-      <span style="color:#666"><span id="rate-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:5px;"></span>USD/THB</span>
+      <span style="color:#666"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:5px;"></span>USD/THB วันนี้</span>
       <span style="font-family:'Space Mono',monospace;color:#c9a022;font-weight:700" id="rate-display">...</span>
     </div>
     <div class="grid2" style="margin-bottom:10px;">
@@ -103,14 +101,15 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
   </div>
 </div>
 
-<!-- ADD -->
+<!-- ADD/EDIT -->
 <div class="page" id="page-add">
-  <div class="hdr"><div class="hdr-title">＋ บันทึกออเดอร์</div><div class="hdr-sub">XAUUSD · Gold</div></div>
+  <div class="hdr"><div class="hdr-title" id="form-title">＋ บันทึกออเดอร์</div><div class="hdr-sub">XAUUSD · Gold</div></div>
   <div class="sec">
+    <div class="form-sec-title">ข้อมูลออเดอร์</div>
     <div style="margin-bottom:12px;">
       <div class="lbl">ทิศทาง</div>
       <div class="tog">
-        <button class="tog-btn" id="btn-buy" onclick="setDir('BUY')" style="color:#4ade80;background:#4ade8015;font-weight:700;">▲ BUY</button>
+        <button class="tog-btn" id="btn-buy" onclick="setDir('BUY')">▲ BUY</button>
         <button class="tog-btn" id="btn-sell" onclick="setDir('SELL')">▼ SELL</button>
       </div>
     </div>
@@ -120,7 +119,9 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
     </div>
     <div class="grid2" style="margin-bottom:12px;">
       <div><div class="lbl">Lot</div><input class="inp" type="number" id="f-lot" placeholder="0.01" step="0.01" oninput="updatePreview()"></div>
-      <div><div class="lbl">Session</div><select class="inp" id="f-session"><option>Asian</option><option selected>London</option><option>New York</option><option>Overlap</option></select></div>
+      <div><div class="lbl">Session</div>
+        <select class="inp" id="f-session"><option>Asian</option><option selected>London</option><option>New York</option><option>Overlap</option></select>
+      </div>
     </div>
     <div class="grid3" style="margin-bottom:12px;">
       <div><div class="lbl">Entry</div><input class="inp" type="number" id="f-entry" placeholder="3320" step="0.01" oninput="updatePreview()"></div>
@@ -128,19 +129,29 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
       <div><div class="lbl">TP</div><input class="inp" type="number" id="f-tp" placeholder="3345" step="0.01"></div>
     </div>
     <div style="margin-bottom:12px;"><div class="lbl">ราคาปิดจริง</div><input class="inp" type="number" id="f-close" placeholder="3340" step="0.01" oninput="updatePreview()"></div>
+
+    <!-- อัตราแลกเปลี่ยนตอนเทรด -->
+    <div style="margin-bottom:12px;">
+      <div class="lbl">อัตราแลกเปลี่ยน USD/THB ตอนปิดออเดอร์</div>
+      <input class="inp" type="number" id="f-rate" placeholder="33.50" step="0.01" oninput="updatePreview()">
+      <div class="rate-note" id="rate-hint">💡 ดูจาก Exness ตอนที่ปิดออเดอร์ — ระบุให้ถูกต้องเพื่อให้บาทแม่นยำ</div>
+    </div>
+
     <div id="pnl-preview" style="display:none;"></div>
-    <div class="dvd"></div>
+    <div class="form-sec-title">จิตวิทยาและบันทึก</div>
     <div style="margin-bottom:12px;"><div class="lbl">Setup / เหตุผลที่เข้า</div><textarea class="inp" id="f-setup" placeholder="เช่น Bounce แนว Support H1..." style="min-height:56px;resize:none;"></textarea></div>
     <div class="grid2" style="margin-bottom:12px;">
-      <div><div class="lbl">ความรู้สึก</div><select class="inp" id="f-emotion"><option>มั่นใจ</option><option>กังวล</option><option>โลภ</option><option>กลัว</option><option>เป็นกลาง</option></select></div>
+      <div><div class="lbl">ความรู้สึก</div>
+        <select class="inp" id="f-emotion"><option>มั่นใจ</option><option>กังวล</option><option>โลภ</option><option>กลัว</option><option>เป็นกลาง</option></select>
+      </div>
       <div><div class="lbl">ทำตาม Plan?</div>
-        <div class="tog"><button class="tog-btn" id="plan-yes" onclick="setPlan(true)" style="color:#4ade80;background:#4ade8015;font-weight:700;">✓ ใช่</button><button class="tog-btn" id="plan-no" onclick="setPlan(false)">✗ ไม่</button></div>
+        <div class="tog"><button class="tog-btn" id="plan-yes" onclick="setPlan(true)">✓ ใช่</button><button class="tog-btn" id="plan-no" onclick="setPlan(false)">✗ ไม่</button></div>
       </div>
     </div>
     <div style="margin-bottom:12px;"><div class="lbl">ข่าว / หมายเหตุ</div><input class="inp" type="text" id="f-news" placeholder="เช่น CPI, ไม่มีข่าว..."></div>
     <div style="margin-bottom:14px;"><div class="lbl">บทเรียนที่ได้</div><textarea class="inp" id="f-lesson" placeholder="สิ่งที่เรียนรู้..." style="min-height:52px;resize:none;"></textarea></div>
-    <button class="btn btn-gold" onclick="saveTrade()">บันทึกออเดอร์ ⬡</button>
-    <button class="btn btn-outline" onclick="goPage('dash')">ยกเลิก</button>
+    <button class="btn btn-gold" id="form-save-btn" onclick="saveTrade()">บันทึกออเดอร์ ⬡</button>
+    <button class="btn btn-outline" onclick="cancelForm()">ยกเลิก</button>
   </div>
 </div>
 
@@ -155,7 +166,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
 
 <!-- ANALYSIS -->
 <div class="page" id="page-ana">
-  <div class="hdr"><div class="hdr-title">◎ วิเคราะห์</div><div class="hdr-sub">สรุปว่า Setup ไหนเวิร์คสุด</div></div>
+  <div class="hdr"><div class="hdr-title">◎ วิเคราะห์</div><div class="hdr-sub">Setup ไหนเวิร์คสุด</div></div>
   <div class="sec" id="ana-body"></div>
 </div>
 
@@ -189,331 +200,415 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
   <div class="sec" id="detail-body"></div>
 </div>
 
-<!-- NAV -->
 <nav class="nav">
   <button class="nav-btn active" id="nav-dash" onclick="goPage('dash')"><span class="nav-icon">◈</span>ภาพรวม</button>
-  <button class="nav-btn" id="nav-add" onclick="openAdd()"><span class="nav-icon">＋</span>บันทึก</button>
+  <button class="nav-btn" id="nav-add" onclick="openAdd(null)"><span class="nav-icon">＋</span>บันทึก</button>
   <button class="nav-btn" id="nav-hist" onclick="goPage('hist')"><span class="nav-icon">≡</span>ประวัติ</button>
   <button class="nav-btn" id="nav-ana" onclick="goPage('ana')"><span class="nav-icon">◎</span>วิเคราะห์</button>
   <button class="nav-btn" id="nav-import" onclick="goPage('import')"><span class="nav-icon">↓</span>Import</button>
 </nav>
 
 <script>
-const SK = 'goldjournal_v4';
+const SK = 'goldjournal_v5';
 let trades = [];
-let rate = 33.5;
+let todayRate = 33.5;
 let fDir = 'BUY', fPlan = true, histFilter = 'ALL';
+let editingId = null;
 
-// ── Seed data (ออเดอร์แรก) ──
+// ออเดอร์แรก — ใช้ rate จริงจาก Exness = 1727.86 THB / 53.80 USD = 32.1167
 const SEED = [{
-  id:1747010270000, date:'2026-05-11', time:'19:31', direction:'BUY',
-  lot:0.01, entry:4693.352, sl:'4640.603', tp:'4747.151', closePrice:4747.151,
-  session:'London', setup:'Take Profit', news:'', emotion:'มั่นใจ',
-  followedPlan:true, lesson:'', pnl:53.80, rateAtSave:33.5
+  id: 1747010270000,
+  date: '2026-05-11', time: '19:31',
+  direction: 'BUY', lot: 0.01,
+  entry: 4693.352, sl: '4640.603', tp: '4747.151', closePrice: 4747.151,
+  session: 'London', setup: 'Take Profit', news: '',
+  emotion: 'กังวล', followedPlan: true, lesson: '',
+  pnl: 53.80,
+  rateAtSave: 32.12  // คำนวณจาก 1727.86 / 53.80
 }];
 
 function load() {
-  try { const r = localStorage.getItem(SK); trades = r ? JSON.parse(r) : SEED; }
-  catch { trades = SEED; }
-  if (!trades.length) { trades = SEED; save(); }
+  try {
+    const r = localStorage.getItem(SK);
+    if (r) {
+      trades = JSON.parse(r);
+      // patch ออเดอร์แรก emotion และ rate
+      trades = trades.map(t => {
+        if (t.id === 1747010270000) {
+          return { ...t, emotion: 'กังวล', rateAtSave: t.rateAtSave === 33.5 ? 32.12 : t.rateAtSave };
+        }
+        return t;
+      });
+    } else {
+      trades = SEED;
+    }
+  } catch { trades = SEED; }
+  if (!trades.length) trades = SEED;
+  save();
 }
 function save() { try { localStorage.setItem(SK, JSON.stringify(trades)); } catch {} }
 
-// ── Rate ──
 async function fetchRate() {
   try {
     const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=THB');
     const d = await r.json();
-    if (d.rates?.THB) { rate = d.rates.THB; document.getElementById('rate-display').textContent = rate.toFixed(2) + ' ฿'; renderDash(); }
-  } catch { document.getElementById('rate-display').textContent = rate.toFixed(2) + ' ฿ (offline)'; }
+    if (d.rates?.THB) {
+      todayRate = d.rates.THB;
+      document.getElementById('rate-display').textContent = todayRate.toFixed(2) + ' ฿';
+      document.getElementById('f-rate').placeholder = todayRate.toFixed(2);
+      renderDash();
+    }
+  } catch {
+    document.getElementById('rate-display').textContent = todayRate.toFixed(2) + ' ฿ (offline)';
+  }
 }
 
-// ── Format ──
-function fUSD(v) { return (v>=0?'+':'')+v.toFixed(2)+'$'; }
-function fTHB(v) { const b=v*rate; return (b>=0?'+':'-')+'฿'+Math.abs(Math.round(b)).toLocaleString('th-TH'); }
-function pc(v) { return v>=0?'#4ade80':'#f87171'; }
-function calcPnL(dir,entry,close,lot) { const d=dir==='BUY'?close-entry:entry-close; return parseFloat((d*lot*100).toFixed(2)); }
+function fUSD(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '$'; }
+function fTHB(v, r) {
+  const b = v * (r || todayRate);
+  return (b >= 0 ? '+' : '-') + '฿' + Math.abs(Math.round(b)).toLocaleString('th-TH');
+}
+function pc(v) { return v >= 0 ? '#4ade80' : '#f87171'; }
+function calcPnL(dir, entry, close, lot) {
+  const d = dir === 'BUY' ? close - entry : entry - close;
+  return parseFloat((d * lot * 100).toFixed(2));
+}
 
-// ── Nav ──
+// THB รวมทั้งหมด — ใช้ rateAtSave แต่ละออเดอร์
+function totalTHB() {
+  return trades.reduce((s, t) => s + (t.pnl * (t.rateAtSave || todayRate)), 0);
+}
+
 function goPage(id) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+id).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  const nb=document.getElementById('nav-'+id); if(nb) nb.classList.add('active');
-  if(id==='dash') renderDash();
-  if(id==='hist') renderHist();
-  if(id==='ana') renderAna();
-  window.scrollTo(0,0);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-' + id); if (nb) nb.classList.add('active');
+  if (id === 'dash') renderDash();
+  if (id === 'hist') renderHist();
+  if (id === 'ana') renderAna();
+  window.scrollTo(0, 0);
 }
 
-// ── Toast ──
 function toast(msg) {
-  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2200);
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// ── Trade row HTML ──
 function tradeRowHTML(t) {
+  const r = t.rateAtSave || todayRate;
   return `<div class="trade-row" onclick="showDetail(${t.id})">
-    <div class="dir-b ${t.direction==='BUY'?'buy':'sell'}">${t.direction==='BUY'?'▲':'▼'}<br>${t.direction}</div>
+    <div class="dir-b ${t.direction === 'BUY' ? 'buy' : 'sell'}">${t.direction === 'BUY' ? '▲' : '▼'}<br>${t.direction}</div>
     <div style="flex:1;">
       <div style="font-size:12px;font-weight:600;">${t.date} · ${t.time}</div>
       <div style="font-size:10px;color:#555;margin-top:1px;">${t.lot} lot · ${t.session}</div>
     </div>
     <div style="text-align:right;">
       <div style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:${pc(t.pnl)}">${fUSD(t.pnl)}</div>
-      <div style="font-family:'Space Mono',monospace;font-size:10px;color:${pc(t.pnl)};opacity:.6">${fTHB(t.pnl)}</div>
+      <div style="font-family:'Space Mono',monospace;font-size:10px;color:${pc(t.pnl)};opacity:.7">${fTHB(t.pnl, r)}</div>
     </div>
   </div>`;
 }
 
-// ── Dashboard ──
 function renderDash() {
-  const wins=trades.filter(t=>t.pnl>0), losses=trades.filter(t=>t.pnl<=0);
-  const total=trades.reduce((s,t)=>s+(t.pnl||0),0);
-  const wr=trades.length?Math.round(wins.length/trades.length*100):0;
-  const aw=wins.length?wins.reduce((s,t)=>s+t.pnl,0)/wins.length:0;
-  const al=losses.length?Math.abs(losses.reduce((s,t)=>s+t.pnl,0)/losses.length):0;
-  const rr=al>0?(aw/al).toFixed(2):'—';
-  document.getElementById('dash-sub').textContent=`${trades.length} ออเดอร์ทั้งหมด`;
-  document.getElementById('s-pnl').textContent=fUSD(total); document.getElementById('s-pnl').style.color=pc(total);
-  document.getElementById('s-pnl-thb').textContent=fTHB(total); document.getElementById('s-pnl-thb').style.color=pc(total);
-  document.getElementById('s-wr').textContent=wr+'%';
-  document.getElementById('s-cnt').textContent=trades.length+' ออเดอร์';
-  document.getElementById('s-aw').textContent='+$'+aw.toFixed(0);
-  document.getElementById('s-aw-thb').textContent='+฿'+Math.round(aw*rate).toLocaleString('th-TH');
-  document.getElementById('s-al').textContent='-$'+al.toFixed(0);
-  document.getElementById('s-al-thb').textContent='-฿'+Math.round(al*rate).toLocaleString('th-TH');
-  document.getElementById('s-rr').textContent='1 : '+rr;
-  document.getElementById('s-wins').textContent=wins.length;
-  document.getElementById('s-losses').textContent=losses.length;
-  const el=document.getElementById('dash-recent');
-  if(!trades.length){el.innerHTML='<div class="empty"><div style="font-size:34px;margin-bottom:8px;">📊</div><div>กด "บันทึก" เพื่อเริ่มต้น</div></div>';return;}
-  el.innerHTML=trades.slice(0,4).map(tradeRowHTML).join('');
-}
+  const wins = trades.filter(t => t.pnl > 0);
+  const losses = trades.filter(t => t.pnl <= 0);
+  const totalUSD = trades.reduce((s, t) => s + (t.pnl || 0), 0);
+  const totTHB = totalTHB();
+  const wr = trades.length ? Math.round(wins.length / trades.length * 100) : 0;
+  const aw = wins.length ? wins.reduce((s, t) => s + t.pnl, 0) / wins.length : 0;
+  const al = losses.length ? Math.abs(losses.reduce((s, t) => s + t.pnl, 0) / losses.length) : 0;
+  const rr = al > 0 ? (aw / al).toFixed(2) : '—';
+  const awTHB = wins.length ? wins.reduce((s, t) => s + t.pnl * (t.rateAtSave || todayRate), 0) / wins.length : 0;
+  const alTHB = losses.length ? Math.abs(losses.reduce((s, t) => s + t.pnl * (t.rateAtSave || todayRate), 0) / losses.length) : 0;
 
-// ── History ──
-const FILTERS=[['ALL','ทั้งหมด'],['BUY','▲ BUY'],['SELL','▼ SELL'],['WIN','✓ WIN'],['LOSS','✗ LOSS']];
-function renderHist() {
-  document.getElementById('filter-tabs').innerHTML=FILTERS.map(([f,lb])=>
-    `<button class="ftab" style="border:1px solid ${f===histFilter?'#c9a02240':'#c9a02218'};background:${f===histFilter?'#c9a02215':'none'};color:${f===histFilter?'#c9a022':'#555'};cursor:pointer;" onclick="setFilter('${f}')">${lb}</button>`
-  ).join('');
-  let list=[...trades];
-  if(histFilter==='BUY') list=list.filter(t=>t.direction==='BUY');
-  else if(histFilter==='SELL') list=list.filter(t=>t.direction==='SELL');
-  else if(histFilter==='WIN') list=list.filter(t=>t.pnl>0);
-  else if(histFilter==='LOSS') list=list.filter(t=>t.pnl<=0);
-  document.getElementById('hist-sub').textContent=list.length+' ออเดอร์';
-  document.getElementById('hist-list').innerHTML=list.length
-    ?list.map(tradeRowHTML).join('')
-    :'<div class="empty"><div style="font-size:32px;margin-bottom:8px;">📋</div><div>ไม่มีออเดอร์</div></div>';
-}
-function setFilter(f){histFilter=f;renderHist();}
-
-// ── Analysis ──
-function renderAna() {
-  if(!trades.length){
-    document.getElementById('ana-body').innerHTML='<div class="empty"><div style="font-size:32px;margin-bottom:8px;">📊</div><div>ยังไม่มีข้อมูลเพียงพอ</div></div>';
+  document.getElementById('dash-sub').textContent = `${trades.length} ออเดอร์ทั้งหมด`;
+  const pnlEl = document.getElementById('s-pnl');
+  pnlEl.textContent = fUSD(totalUSD); pnlEl.style.color = pc(totalUSD);
+  const thbEl = document.getElementById('s-pnl-thb');
+  thbEl.textContent = (totTHB >= 0 ? '+' : '-') + '฿' + Math.abs(Math.round(totTHB)).toLocaleString('th-TH');
+  thbEl.style.color = pc(totTHB);
+  document.getElementById('s-wr').textContent = wr + '%';
+  document.getElementById('s-cnt').textContent = trades.length + ' ออเดอร์';
+  document.getElementById('s-aw').textContent = '+$' + aw.toFixed(0);
+  document.getElementById('s-aw-thb').textContent = '+฿' + Math.round(awTHB).toLocaleString('th-TH');
+  document.getElementById('s-al').textContent = '-$' + al.toFixed(0);
+  document.getElementById('s-al-thb').textContent = '-฿' + Math.round(alTHB).toLocaleString('th-TH');
+  document.getElementById('s-rr').textContent = '1 : ' + rr;
+  document.getElementById('s-wins').textContent = wins.length;
+  document.getElementById('s-losses').textContent = losses.length;
+  const el = document.getElementById('dash-recent');
+  if (!trades.length) {
+    el.innerHTML = '<div class="empty"><div style="font-size:34px;margin-bottom:8px;">📊</div><div>กด "บันทึก" เพื่อเริ่มต้น</div></div>';
     return;
   }
-  // Group helpers
+  el.innerHTML = trades.slice(0, 4).map(tradeRowHTML).join('');
+}
+
+const FILTERS = [['ALL','ทั้งหมด'],['BUY','▲ BUY'],['SELL','▼ SELL'],['WIN','✓ WIN'],['LOSS','✗ LOSS']];
+function renderHist() {
+  document.getElementById('filter-tabs').innerHTML = FILTERS.map(([f, lb]) =>
+    `<button class="ftab" style="border:1px solid ${f===histFilter?'#c9a02240':'#c9a02218'};background:${f===histFilter?'#c9a02215':'none'};color:${f===histFilter?'#c9a022':'#555'};" onclick="setFilter('${f}')">${lb}</button>`
+  ).join('');
+  let list = [...trades];
+  if (histFilter === 'BUY') list = list.filter(t => t.direction === 'BUY');
+  else if (histFilter === 'SELL') list = list.filter(t => t.direction === 'SELL');
+  else if (histFilter === 'WIN') list = list.filter(t => t.pnl > 0);
+  else if (histFilter === 'LOSS') list = list.filter(t => t.pnl <= 0);
+  document.getElementById('hist-sub').textContent = list.length + ' ออเดอร์';
+  document.getElementById('hist-list').innerHTML = list.length
+    ? list.map(tradeRowHTML).join('')
+    : '<div class="empty"><div style="font-size:32px;margin-bottom:8px;">📋</div><div>ไม่มีออเดอร์</div></div>';
+}
+function setFilter(f) { histFilter = f; renderHist(); }
+
+function renderAna() {
+  if (!trades.length) {
+    document.getElementById('ana-body').innerHTML = '<div class="empty"><div style="font-size:32px;margin-bottom:8px;">📊</div><div>ยังไม่มีข้อมูลเพียงพอ</div></div>';
+    return;
+  }
   function groupStats(key) {
-    const m={};
-    trades.forEach(t=>{
-      const k=t[key]||'ไม่ระบุ';
-      if(!m[k]) m[k]={wins:0,losses:0,pnl:0,count:0};
-      m[k].count++; m[k].pnl+=t.pnl;
-      if(t.pnl>0) m[k].wins++; else m[k].losses++;
+    const m = {};
+    trades.forEach(t => {
+      const k = String(t[key] || 'ไม่ระบุ');
+      if (!m[k]) m[k] = { wins: 0, losses: 0, pnl: 0, count: 0 };
+      m[k].count++; m[k].pnl += t.pnl;
+      if (t.pnl > 0) m[k].wins++; else m[k].losses++;
     });
-    return Object.entries(m).map(([k,v])=>({name:k,...v,wr:Math.round(v.wins/v.count*100)})).sort((a,b)=>b.pnl-a.pnl);
+    return Object.entries(m).map(([k, v]) => ({ name: k, ...v, wr: Math.round(v.wins / v.count * 100) })).sort((a, b) => b.pnl - a.pnl);
   }
-
-  const sessions=groupStats('session');
-  const emotions=groupStats('emotion');
-  const plans=groupStats('followedPlan');
-  const dirs=groupStats('direction');
-
-  function barSection(title,data,colorFn) {
-    const maxPnl=Math.max(...data.map(d=>Math.abs(d.pnl)),1);
-    return `<div class="card">
-      <div style="font-size:13px;font-weight:700;color:#c9a022;margin-bottom:12px;">${title}</div>
-      ${data.map(d=>{
-        const pct=Math.round(Math.abs(d.pnl)/maxPnl*100);
-        const col=d.pnl>=0?'#4ade80':'#f87171';
-        return `<div class="ana-bar-row">
-          <div class="ana-bar-lbl">${d.name}</div>
+  const sessions = groupStats('session');
+  const emotions = groupStats('emotion');
+  const plans = groupStats('followedPlan');
+  const dirs = groupStats('direction');
+  const bestSession = sessions[0];
+  const bestEmotion = [...emotions].sort((a, b) => b.wr - a.wr)[0];
+  const planData = plans.find(p => p.name === 'true') || { wr: 0 };
+  const noPlanData = plans.find(p => p.name === 'false') || { wr: 0 };
+  function barSection(title, data) {
+    const maxPnl = Math.max(...data.map(d => Math.abs(d.pnl)), 1);
+    return `<div class="card"><div style="font-size:13px;font-weight:700;color:#c9a022;margin-bottom:12px;">${title}</div>
+      ${data.map(d => {
+        const pct = Math.round(Math.abs(d.pnl) / maxPnl * 100);
+        const col = d.pnl >= 0 ? '#4ade80' : '#f87171';
+        return `<div class="ana-bar-row"><div class="ana-bar-lbl">${d.name}</div>
           <div class="ana-bar-bg"><div class="ana-bar-fill" style="width:${pct}%;background:${col};"></div></div>
-          <div class="ana-bar-val" style="color:${col}">${fUSD(d.pnl)}</div>
-        </div>
-        <div style="font-size:10px;color:#555;margin-bottom:8px;padding-left:78px;">WR ${d.wr}% · ${d.count} ออเดอร์</div>`;
-      }).join('')}
-    </div>`;
+          <div class="ana-bar-val" style="color:${col}">${fUSD(d.pnl)}</div></div>
+          <div style="font-size:10px;color:#555;margin-bottom:8px;padding-left:78px;">WR ${d.wr}% · ${d.count} ออเดอร์</div>`;
+      }).join('')}</div>`;
   }
-
-  // Best setup summary
-  const bestSession=sessions[0];
-  const bestEmotion=emotions.sort((a,b)=>b.wr-a.wr)[0];
-  const planData=plans.find(p=>p.name==='true')||{wr:0,pnl:0};
-  const noPlanData=plans.find(p=>p.name==='false')||{wr:0,pnl:0};
-
-  document.getElementById('ana-body').innerHTML=`
+  document.getElementById('ana-body').innerHTML = `
     <div class="card" style="background:linear-gradient(135deg,#14120a,#0f0e0a);border-color:#c9a02230;">
       <div style="font-size:13px;font-weight:700;color:#c9a022;margin-bottom:10px;">🏆 สรุปภาพรวม</div>
       <div style="font-size:12px;color:#aaa;line-height:2;">
-        Session ที่ดีสุด: <b style="color:#4ade80">${bestSession?.name||'—'}</b> (${fUSD(bestSession?.pnl||0)})<br>
-        ความรู้สึกที่ Win Rate สูงสุด: <b style="color:#4ade80">${bestEmotion?.name||'—'}</b> (${bestEmotion?.wr||0}%)<br>
-        ตาม Plan: WR <b style="color:#4ade80">${planData.wr}%</b> · ไม่ตาม Plan: WR <b style="color:#f87171">${noPlanData.wr}%</b>
+        Session ที่ดีสุด: <b style="color:#4ade80">${bestSession?.name || '—'}</b> (${fUSD(bestSession?.pnl || 0)})<br>
+        ความรู้สึกที่ WR สูงสุด: <b style="color:#4ade80">${bestEmotion?.name || '—'}</b> (${bestEmotion?.wr || 0}%)<br>
+        ตาม Plan WR: <b style="color:#4ade80">${planData.wr}%</b> · ไม่ตาม Plan WR: <b style="color:#f87171">${noPlanData.wr}%</b>
       </div>
     </div>
-    ${barSection('📍 กำไรแยกตาม Session', sessions, d=>d.pnl>=0?'#4ade80':'#f87171')}
-    ${barSection('🧠 กำไรแยกตามความรู้สึก', emotions, d=>d.pnl>=0?'#4ade80':'#f87171')}
-    ${barSection('📈 BUY vs SELL', dirs, d=>d.pnl>=0?'#4ade80':'#f87171')}
-  `;
+    ${barSection('📍 Session', sessions)}
+    ${barSection('🧠 ความรู้สึก', emotions)}
+    ${barSection('📈 BUY vs SELL', dirs)}`;
 }
 
-// ── Detail ──
 function showDetail(id) {
-  const t=trades.find(x=>x.id===id); if(!t) return;
-  document.getElementById('detail-hdr').innerHTML=`
+  const t = trades.find(x => x.id === id); if (!t) return;
+  const r = t.rateAtSave || todayRate;
+  const thbVal = Math.round(t.pnl * r);
+  document.getElementById('detail-hdr').innerHTML = `
     <button style="background:none;border:none;color:#c9a022;font-size:12px;cursor:pointer;margin-bottom:5px;padding:0;" onclick="goPage('hist')">← กลับ</button>
     <div class="hdr-title">${t.direction} GOLD · ${t.date}</div>
     <div class="hdr-sub">${t.time} · ${t.session}</div>`;
-  document.getElementById('detail-body').innerHTML=`
-    <div class="pnl-box ${t.pnl>=0?'pnl-win':'pnl-loss'}">
+  document.getElementById('detail-body').innerHTML = `
+    <div class="pnl-box ${t.pnl >= 0 ? 'pnl-win' : 'pnl-loss'}">
       <div style="font-size:10px;color:#666;margin-bottom:3px;">ผลลัพธ์</div>
       <div class="pnl-big" style="color:${pc(t.pnl)}">${fUSD(t.pnl)}</div>
-      <div class="pnl-thb" style="color:${pc(t.pnl)}">${fTHB(t.pnl)}</div>
+      <div class="pnl-thb" style="color:${pc(t.pnl)}">${(thbVal >= 0 ? '+' : '-')}฿${Math.abs(thbVal).toLocaleString('th-TH')}</div>
+      <div class="pnl-rate">อัตราแลกเปลี่ยนตอนปิด: ${r.toFixed(2)} ฿/$</div>
     </div>
     <div class="card">
       <div class="grid3" style="text-align:center;margin-bottom:12px;">
-        ${[['Entry',t.entry],['ปิด',t.closePrice],['Lot',t.lot]].map(([l,v])=>`<div><div class="lbl" style="text-align:center;">${l}</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#c9a022;">${v}</div></div>`).join('')}
+        ${[['Entry', t.entry], ['ปิด', t.closePrice], ['Lot', t.lot]].map(([l, v]) =>
+          `<div><div class="lbl" style="text-align:center;">${l}</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#c9a022;">${v}</div></div>`
+        ).join('')}
       </div>
       <div class="dvd"></div>
       <div class="grid2" style="text-align:center;">
-        <div><div class="lbl" style="text-align:center;">SL</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#f87171;">${t.sl||'—'}</div></div>
-        <div><div class="lbl" style="text-align:center;">TP</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#4ade80;">${t.tp||'—'}</div></div>
+        <div><div class="lbl" style="text-align:center;">SL</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#f87171;">${t.sl || '—'}</div></div>
+        <div><div class="lbl" style="text-align:center;">TP</div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#4ade80;">${t.tp || '—'}</div></div>
       </div>
     </div>
     <div class="card">
       <div style="margin-bottom:10px;">
         <span class="badge" style="background:${t.direction==='BUY'?'#4ade8015':'#f8717115'};color:${t.direction==='BUY'?'#4ade80':'#f87171'};border:1px solid ${t.direction==='BUY'?'#4ade8030':'#f8717130'}">${t.direction}</span>
         <span class="badge" style="background:#c9a02215;color:#c9a022;border:1px solid #c9a02230">${t.session}</span>
-        <span class="badge" style="background:${t.followedPlan?'#4ade8015':'#f8717115'};color:${t.followedPlan?'#4ade80':'#f87171'};border:1px solid ${t.followedPlan?'#4ade8030':'#f8717130'}">${t.followedPlan?'✓ ตาม Plan':'✗ เบี่ยง Plan'}</span>
+        <span class="badge" style="background:${t.followedPlan?'#4ade8015':'#f8717115'};color:${t.followedPlan?'#4ade80':'#f87171'};border:1px solid ${t.followedPlan?'#4ade8030':'#f8717130'}">${t.followedPlan ? '✓ ตาม Plan' : '✗ เบี่ยง Plan'}</span>
         <span class="badge" style="background:#ffffff10;color:#888;border:1px solid #ffffff18">${t.emotion}</span>
       </div>
-      ${t.setup?`<div class="lbl">Setup</div><div style="font-size:13px;line-height:1.7;margin-bottom:10px;">${t.setup}</div>`:''}
-      ${t.news?`<div class="lbl">ข่าว</div><div style="font-size:13px;line-height:1.7;margin-bottom:10px;">${t.news}</div>`:''}
-      ${t.lesson?`<div class="lbl">บทเรียน</div><div style="font-size:13px;line-height:1.7;color:#c9a022;">${t.lesson}</div>`:''}
+      ${t.setup ? `<div class="lbl">Setup</div><div style="font-size:13px;line-height:1.7;margin-bottom:10px;">${t.setup}</div>` : ''}
+      ${t.news ? `<div class="lbl">ข่าว</div><div style="font-size:13px;line-height:1.7;margin-bottom:10px;">${t.news}</div>` : ''}
+      ${t.lesson ? `<div class="lbl">บทเรียน</div><div style="font-size:13px;line-height:1.7;color:#c9a022;">${t.lesson}</div>` : ''}
     </div>
+    <button class="btn btn-edit" onclick="openAdd(${t.id})">✎ แก้ไขออเดอร์นี้</button>
     <button class="btn btn-danger" onclick="deleteTrade(${t.id})">ลบออเดอร์นี้</button>
     <button class="btn btn-outline" onclick="goPage('hist')">กลับ</button>`;
   goPage('detail');
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 }
 
 function deleteTrade(id) {
-  if(!confirm('ลบออเดอร์นี้?')) return;
-  trades=trades.filter(t=>t.id!==id); save(); toast('ลบแล้ว'); goPage('hist');
+  if (!confirm('ลบออเดอร์นี้?')) return;
+  trades = trades.filter(t => t.id !== id); save(); toast('ลบแล้ว'); goPage('hist');
 }
 
-// ── Add form ──
-function openAdd() {
-  const now=new Date();
-  document.getElementById('f-date').value=now.toISOString().slice(0,10);
-  document.getElementById('f-time').value=now.toTimeString().slice(0,5);
-  ['f-lot','f-entry','f-sl','f-tp','f-close','f-setup','f-news','f-lesson'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('f-session').value='London';
-  document.getElementById('f-emotion').value='มั่นใจ';
-  document.getElementById('pnl-preview').style.display='none';
-  setDir('BUY'); setPlan(true);
+function openAdd(id) {
+  editingId = id || null;
+  const now = new Date();
+  if (editingId) {
+    const t = trades.find(x => x.id === editingId); if (!t) return;
+    document.getElementById('form-title').textContent = '✎ แก้ไขออเดอร์';
+    document.getElementById('form-save-btn').textContent = 'บันทึกการแก้ไข ✎';
+    document.getElementById('f-date').value = t.date;
+    document.getElementById('f-time').value = t.time;
+    document.getElementById('f-lot').value = t.lot;
+    document.getElementById('f-session').value = t.session;
+    document.getElementById('f-entry').value = t.entry;
+    document.getElementById('f-sl').value = t.sl;
+    document.getElementById('f-tp').value = t.tp;
+    document.getElementById('f-close').value = t.closePrice;
+    document.getElementById('f-rate').value = t.rateAtSave || '';
+    document.getElementById('f-setup').value = t.setup;
+    document.getElementById('f-news').value = t.news;
+    document.getElementById('f-emotion').value = t.emotion;
+    document.getElementById('f-lesson').value = t.lesson;
+    setDir(t.direction); setPlan(t.followedPlan);
+  } else {
+    document.getElementById('form-title').textContent = '＋ บันทึกออเดอร์';
+    document.getElementById('form-save-btn').textContent = 'บันทึกออเดอร์ ⬡';
+    document.getElementById('f-date').value = now.toISOString().slice(0, 10);
+    document.getElementById('f-time').value = now.toTimeString().slice(0, 5);
+    ['f-lot','f-entry','f-sl','f-tp','f-close','f-setup','f-news','f-lesson'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-rate').value = '';
+    document.getElementById('f-session').value = 'London';
+    document.getElementById('f-emotion').value = 'มั่นใจ';
+    setDir('BUY'); setPlan(true);
+  }
+  document.getElementById('pnl-preview').style.display = 'none';
+  updatePreview();
   goPage('add');
 }
 
+function cancelForm() {
+  if (editingId) { showDetail(editingId); editingId = null; }
+  else goPage('dash');
+}
+
 function setDir(d) {
-  fDir=d;
-  document.getElementById('btn-buy').style.cssText=d==='BUY'?'color:#4ade80;background:#4ade8015;font-weight:700;':'color:#555;background:none;';
-  document.getElementById('btn-sell').style.cssText=d==='SELL'?'color:#f87171;background:#f8717115;font-weight:700;':'color:#555;background:none;';
+  fDir = d;
+  document.getElementById('btn-buy').style.cssText = d === 'BUY' ? 'color:#4ade80;background:#4ade8015;font-weight:700;' : 'color:#555;background:none;';
+  document.getElementById('btn-sell').style.cssText = d === 'SELL' ? 'color:#f87171;background:#f8717115;font-weight:700;' : 'color:#555;background:none;';
   updatePreview();
 }
 function setPlan(v) {
-  fPlan=v;
-  document.getElementById('plan-yes').style.cssText=v?'color:#4ade80;background:#4ade8015;font-weight:700;':'color:#555;background:none;';
-  document.getElementById('plan-no').style.cssText=!v?'color:#f87171;background:#f8717115;font-weight:700;':'color:#555;background:none;';
+  fPlan = v;
+  document.getElementById('plan-yes').style.cssText = v ? 'color:#4ade80;background:#4ade8015;font-weight:700;' : 'color:#555;background:none;';
+  document.getElementById('plan-no').style.cssText = !v ? 'color:#f87171;background:#f8717115;font-weight:700;' : 'color:#555;background:none;';
 }
 function updatePreview() {
-  const e=parseFloat(document.getElementById('f-entry').value);
-  const c=parseFloat(document.getElementById('f-close').value);
-  const l=parseFloat(document.getElementById('f-lot').value);
-  const el=document.getElementById('pnl-preview');
-  if(!e||!c||!l){el.style.display='none';return;}
-  const pnl=calcPnL(fDir,e,c,l);
-  el.style.display='block'; el.className='pnl-box '+(pnl>=0?'pnl-win':'pnl-loss');
-  el.innerHTML=`<div style="font-size:10px;color:#666;margin-bottom:3px;">ผลลัพธ์ประมาณการ</div>
+  const e = parseFloat(document.getElementById('f-entry').value);
+  const c = parseFloat(document.getElementById('f-close').value);
+  const l = parseFloat(document.getElementById('f-lot').value);
+  const r = parseFloat(document.getElementById('f-rate').value) || todayRate;
+  const el = document.getElementById('pnl-preview');
+  if (!e || !c || !l) { el.style.display = 'none'; return; }
+  const pnl = calcPnL(fDir, e, c, l);
+  const thb = Math.round(pnl * r);
+  el.style.display = 'block';
+  el.className = 'pnl-box ' + (pnl >= 0 ? 'pnl-win' : 'pnl-loss');
+  el.innerHTML = `<div style="font-size:10px;color:#666;margin-bottom:3px;">ผลลัพธ์ประมาณการ</div>
     <div class="pnl-big" style="color:${pc(pnl)}">${fUSD(pnl)}</div>
-    <div class="pnl-thb" style="color:${pc(pnl)}">${fTHB(pnl)}</div>`;
-}
-function saveTrade() {
-  const e=parseFloat(document.getElementById('f-entry').value);
-  const c=parseFloat(document.getElementById('f-close').value);
-  const l=parseFloat(document.getElementById('f-lot').value);
-  if(!e||!c||!l){alert('กรุณากรอก Entry, ราคาปิด และ Lot ให้ครบ');return;}
-  const t={id:Date.now(),date:document.getElementById('f-date').value,time:document.getElementById('f-time').value,
-    direction:fDir,lot:l,entry:e,sl:document.getElementById('f-sl').value,tp:document.getElementById('f-tp').value,
-    closePrice:c,session:document.getElementById('f-session').value,setup:document.getElementById('f-setup').value,
-    news:document.getElementById('f-news').value,emotion:document.getElementById('f-emotion').value,
-    followedPlan:fPlan,lesson:document.getElementById('f-lesson').value,pnl:calcPnL(fDir,e,c,l),rateAtSave:rate};
-  trades.unshift(t); save(); toast('บันทึกแล้ว ✓'); goPage('dash');
+    <div class="pnl-thb" style="color:${pc(pnl)}">${(thb >= 0 ? '+' : '-')}฿${Math.abs(thb).toLocaleString('th-TH')}</div>
+    <div class="pnl-rate">ใช้ rate ${r.toFixed(2)} ฿/$</div>`;
 }
 
-// ── Import CSV ──
+function saveTrade() {
+  const e = parseFloat(document.getElementById('f-entry').value);
+  const c = parseFloat(document.getElementById('f-close').value);
+  const l = parseFloat(document.getElementById('f-lot').value);
+  if (!e || !c || !l) { alert('กรุณากรอก Entry, ราคาปิด และ Lot ให้ครบ'); return; }
+  const r = parseFloat(document.getElementById('f-rate').value) || todayRate;
+  const pnl = calcPnL(fDir, e, c, l);
+  const data = {
+    date: document.getElementById('f-date').value,
+    time: document.getElementById('f-time').value,
+    direction: fDir, lot: l, entry: e,
+    sl: document.getElementById('f-sl').value,
+    tp: document.getElementById('f-tp').value,
+    closePrice: c, session: document.getElementById('f-session').value,
+    setup: document.getElementById('f-setup').value,
+    news: document.getElementById('f-news').value,
+    emotion: document.getElementById('f-emotion').value,
+    followedPlan: fPlan,
+    lesson: document.getElementById('f-lesson').value,
+    pnl, rateAtSave: r
+  };
+  if (editingId) {
+    trades = trades.map(t => t.id === editingId ? { ...t, ...data } : t);
+    save(); toast('แก้ไขแล้ว ✓');
+    const eid = editingId; editingId = null;
+    showDetail(eid);
+  } else {
+    trades.unshift({ id: Date.now(), ...data });
+    save(); toast('บันทึกแล้ว ✓'); goPage('dash');
+  }
+}
+
 function importCSV(event) {
-  const file=event.target.files[0]; if(!file) return;
-  const reader=new FileReader();
-  reader.onload=function(e) {
-    const text=e.target.result;
-    const lines=text.split('\n').filter(l=>l.trim());
-    if(lines.length<2){document.getElementById('import-preview').innerHTML='<div style="color:#f87171;font-size:13px;">ไม่พบข้อมูลในไฟล์</div>';return;}
-    const header=lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/"/g,''));
-    const imported=[];
-    for(let i=1;i<lines.length;i++) {
-      const cols=lines[i].split(',').map(c=>c.trim().replace(/"/g,''));
-      const row={};
-      header.forEach((h,idx)=>row[h]=cols[idx]||'');
-      // Map Exness columns
-      const dir=(row['type']||row['direction']||'').toUpperCase().includes('BUY')?'BUY':'SELL';
-      const entry=parseFloat(row['open price']||row['entry']||row['open']||0);
-      const close=parseFloat(row['close price']||row['close']||0);
-      const lot=parseFloat(row['volume']||row['lots']||row['lot']||0);
-      const openTime=row['open time']||row['open_time']||'';
-      const datePart=openTime?openTime.split(' ')[0]:'';
-      const timePart=openTime?openTime.split(' ')[1]?.slice(0,5):'';
-      if(!entry||!close||!lot) continue;
-      const pnl=calcPnL(dir,entry,close,lot);
-      imported.push({id:Date.now()+i,date:datePart,time:timePart||'00:00',direction:dir,lot,entry,
-        sl:row['s/l']||row['stop loss']||'',tp:row['t/p']||row['take profit']||'',
-        closePrice:close,session:'London',setup:'Import จาก Exness',news:'',
-        emotion:'เป็นกลาง',followedPlan:true,lesson:'',pnl,rateAtSave:rate});
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split('\n').filter(l => l.trim());
+    if (lines.length < 2) { document.getElementById('import-preview').innerHTML = '<div style="color:#f87171;font-size:13px;">ไม่พบข้อมูล</div>'; return; }
+    const header = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g, ''));
+    const imported = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.trim().replace(/"/g, ''));
+      const row = {}; header.forEach((h, idx) => row[h] = cols[idx] || '');
+      const dir = (row['type'] || row['direction'] || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL';
+      const entry = parseFloat(row['open price'] || row['entry'] || row['open'] || 0);
+      const close = parseFloat(row['close price'] || row['close'] || 0);
+      const lot = parseFloat(row['volume'] || row['lots'] || row['lot'] || 0);
+      if (!entry || !close || !lot) continue;
+      const openTime = row['open time'] || row['open_time'] || '';
+      imported.push({
+        id: Date.now() + i, date: openTime.split(' ')[0] || '',
+        time: openTime.split(' ')[1]?.slice(0, 5) || '00:00',
+        direction: dir, lot, entry, sl: row['s/l'] || row['stop loss'] || '',
+        tp: row['t/p'] || row['take profit'] || '', closePrice: close,
+        session: 'London', setup: 'Import จาก Exness', news: '',
+        emotion: 'เป็นกลาง', followedPlan: true, lesson: '',
+        pnl: calcPnL(dir, entry, close, lot), rateAtSave: todayRate
+      });
     }
-    if(!imported.length){document.getElementById('import-preview').innerHTML='<div style="color:#f87171;font-size:13px;padding:10px 0;">ไม่สามารถอ่านข้อมูลได้ กรุณาตรวจสอบรูปแบบไฟล์</div>';return;}
-    document.getElementById('import-preview').innerHTML=`
+    if (!imported.length) { document.getElementById('import-preview').innerHTML = '<div style="color:#f87171;font-size:13px;padding:10px 0;">อ่านข้อมูลไม่ได้</div>'; return; }
+    document.getElementById('import-preview').innerHTML = `
       <div class="card" style="margin-bottom:12px;">
         <div style="font-size:13px;color:#4ade80;font-weight:700;margin-bottom:6px;">พบ ${imported.length} ออเดอร์</div>
-        ${imported.slice(0,3).map(t=>`<div style="font-size:11px;color:#888;margin-bottom:3px;">${t.direction} · ${t.date} · ${t.lot} lot · ${fUSD(t.pnl)}</div>`).join('')}
-        ${imported.length>3?`<div style="font-size:11px;color:#555;">...และอีก ${imported.length-3} รายการ</div>`:''}
+        ${imported.slice(0, 3).map(t => `<div style="font-size:11px;color:#888;margin-bottom:3px;">${t.direction} · ${t.date} · ${t.lot} lot · ${fUSD(t.pnl)}</div>`).join('')}
+        ${imported.length > 3 ? `<div style="font-size:11px;color:#555;">...และอีก ${imported.length - 3} รายการ</div>` : ''}
       </div>
-      <button class="btn btn-gold" onclick="confirmImport(${JSON.stringify(imported).replace(/'/g,'&#39;')})">นำเข้าทั้งหมด ${imported.length} ออเดอร์</button>`;
+      <button class="btn btn-gold" onclick='confirmImport(${JSON.stringify(imported)})'>นำเข้า ${imported.length} ออเดอร์</button>`;
   };
   reader.readAsText(file);
 }
 function confirmImport(imported) {
-  const existing=new Set(trades.map(t=>t.id));
-  const newOnes=imported.filter(t=>!existing.has(t.id));
-  trades=[...newOnes,...trades]; save();
-  toast(`นำเข้าแล้ว ${newOnes.length} ออเดอร์ ✓`);
-  goPage('dash');
+  const existing = new Set(trades.map(t => t.id));
+  const newOnes = imported.filter(t => !existing.has(t.id));
+  trades = [...newOnes, ...trades]; save();
+  toast(`นำเข้าแล้ว ${newOnes.length} ออเดอร์ ✓`); goPage('dash');
 }
 
-// ── Init ──
 load(); fetchRate(); renderDash();
 </script>
 </body>
